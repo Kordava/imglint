@@ -1,0 +1,151 @@
+# Пример конфигурации каскада валидации
+# Этот файл показывает, как можно настроить порядок и поведение валидаторов
+
+# Конфигурация каскада валидации
+cascade_config:
+  # Этапы валидации и порядок выполнения
+  stages:
+    # Дешёвые гейты - быстрые проверки без MediaPipe
+    cheap_gates:
+      - presence      # Проверка наличия человека
+      - background    # Проверка фона
+      - contrast      # Проверка контраста
+      - glare_shadows # Проверка бликов и теней
+      - occlusion     # Проверка перекрытий
+    
+    # Pose-based валидация - использует MediaPipe Pose
+    pose_based:
+      - anatomy       # Анатомическая валидация
+    
+    # Hands-based валидация - использует MediaPipe Hands
+    hands_based:
+      - hands_in_pocket # Проверка рук в карманах
+    
+    # Дорогие проверки - опционально
+    expensive:
+      # Пока пусто, можно добавить:
+      # - limb_proportions
+      # - pose_yaw
+      # - detailed_symmetry
+  
+  # Настройки валидаторов
+  validators:
+    presence:
+      enabled: true
+      early_exit_on_invalid: true    # Ранний выход при Invalid
+    
+    background:
+      enabled: true
+      early_exit_on_invalid: true
+    
+    contrast:
+      enabled: true
+      early_exit_on_invalid: true
+    
+    glare_shadows:
+      enabled: true
+      early_exit_on_invalid: true
+    
+    occlusion:
+      enabled: true
+      early_exit_on_invalid: true
+    
+    anatomy:
+      enabled: true
+      early_exit_on_invalid: true
+    
+    hands_in_pocket:
+      enabled: true
+      early_exit_on_invalid: true
+  
+  # Критичные валидаторы для агрегации статусов
+  critical_validators:
+    - presence
+    - contrast
+    - glare_shadows
+    - occlusion
+    - anatomy
+    - hands_in_pocket
+
+# Пример альтернативной конфигурации для быстрого тестирования
+cascade_config_fast:
+  stages:
+    cheap_gates:
+      - presence
+      - contrast
+    pose_based: []
+    hands_based: []
+    expensive: []
+  
+  validators:
+    presence:
+      enabled: true
+      early_exit_on_invalid: true
+    contrast:
+      enabled: true
+      early_exit_on_invalid: true
+    background:
+      enabled: false
+    glare_shadows:
+      enabled: false
+    occlusion:
+      enabled: false
+    anatomy:
+      enabled: false
+    hands_in_pocket:
+      enabled: false
+  
+  critical_validators:
+    - presence
+    - contrast
+
+# Пример конфигурации для детальной валидации
+cascade_config_detailed:
+  stages:
+    cheap_gates:
+      - presence
+      - background
+      - contrast
+      - glare_shadows
+      - occlusion
+    pose_based:
+      - anatomy
+    hands_based:
+      - hands_in_pocket
+    expensive:
+      # Здесь можно добавить дорогие проверки
+      # - limb_proportions
+      # - pose_yaw
+      # - detailed_symmetry
+  
+  validators:
+    presence:
+      enabled: true
+      early_exit_on_invalid: false    # Не выходим рано для детального анализа
+    background:
+      enabled: true
+      early_exit_on_invalid: false
+    contrast:
+      enabled: true
+      early_exit_on_invalid: false
+    glare_shadows:
+      enabled: true
+      early_exit_on_invalid: false
+    occlusion:
+      enabled: true
+      early_exit_on_invalid: false
+    anatomy:
+      enabled: true
+      early_exit_on_invalid: false
+    hands_in_pocket:
+      enabled: true
+      early_exit_on_invalid: false
+  
+  critical_validators:
+    - presence
+    - background
+    - contrast
+    - glare_shadows
+    - occlusion
+    - anatomy
+    - hands_in_pocket

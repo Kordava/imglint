@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Error Schema for Image Validation API",
+  "description": "Унифицированная схема ошибок для API валидации изображений",
+  "version": "1.0.0",
+  
+  "definitions": {
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "UNSUPPORTED_FORMAT",
+        "FILE_TOO_LARGE", 
+        "INVALID_IMAGE",
+        "TOO_MANY_REQUESTS",
+        "REQUEST_TIMEOUT",
+        "PROCESSING_ERROR",
+        "INTERNAL_SERVER_ERROR",
+        "VALIDATION_TIMEOUT",
+        "BATCH_SIZE_EXCEEDED",
+        "BATCH_TOTAL_SIZE_EXCEEDED"
+      ],
+      "description": "Standardized error codes"
+    },
+    
+    "error_response": {
+      "type": "object",
+      "properties": {
+        "error_code": {"$ref": "#/definitions/error_code"},
+        "message": {
+          "type": "string",
+          "description": "Human-readable error message"
+        },
+        "details": {
+          "type": "object",
+          "description": "Additional error details",
+          "properties": {
+            "file_size": {"type": "integer", "description": "File size in bytes"},
+            "max_size": {"type": "integer", "description": "Maximum allowed size in bytes"},
+            "content_type": {"type": "string", "description": "Detected content type"},
+            "supported_formats": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "List of supported formats"
+            },
+            "processing_time_ms": {"type": "number", "description": "Processing time before timeout"},
+            "trace_id": {"type": "string", "description": "Request trace identifier"},
+            "timestamp": {"type": "string", "format": "date-time", "description": "Error timestamp"}
+          }
+        },
+        "timestamp": {"type": "string", "format": "date-time"},
+        "trace_id": {"type": "string", "description": "Request trace identifier"}
+      },
+      "required": ["error_code", "message", "timestamp"],
+      "additionalProperties": false
+    }
+  },
+  
+  "type": "object",
+  "title": "Error Response",
+  "properties": {
+    "error_code": {"$ref": "#/definitions/error_code"},
+    "message": {"type": "string"},
+    "details": {"type": "object"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "trace_id": {"type": "string"}
+  },
+  "required": ["error_code", "message", "timestamp"],
+  "additionalProperties": false
+}
+
+
+

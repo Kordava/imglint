@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-11-26T14:28:17.856219",
+  "image_id": "27bc6824-73ba-4f3a-8e99-5b48bc74eea0",
+  "trace_id": "trace_570ce635a032",
+  "ruleset_version": "1.0.1",
+  "ruleset_checksum": "3bfabf6d5ded42e0",
+  "status": "Invalid",
+  "stage_completed": null,
+  "early_exit": null,
+  "early_exit_reason": null,
+  "background": {
+    "status": "Valid",
+    "mean_L": 231.86062843501915,
+    "variance_L": 110.63807292989041,
+    "uniformity_mse": 0.0017214339176159523,
+    "background_area_ratio": 0.07505416666666667,
+    "evidence_url": null
+  },
+  "contrast": {
+    "status": "Valid",
+    "delta_mu_L": 0.0
+  },
+  "glare_shadows": {
+    "status": "Valid",
+    "glare_pct": 0.0,
+    "shadow_pct": 0.0,
+    "glare_heatmap_url": null,
+    "shadow_heatmap_url": null
+  },
+  "occlusion": {
+    "status": "Invalid",
+    "occlusion_pct": 58.7473879730671,
+    "hands_pct": 0.0,
+    "hair_pct": 55.58973763640586,
+    "items_pct": 3.7845368005572326,
+    "evidence_url": null
+  },
+  "anatomy": {
+    "status": "Valid",
+    "pose_detected": true,
+    "pose_confidence": 0.9763514796892802,
+    "hands_detected": true,
+    "hands_count": 2,
+    "symmetry_score": 0.996785506606102,
+    "anatomy_strict": true,
+    "fingers_visible_count": 0,
+    "elbow_angle_deg": null,
+    "knee_angle_deg": null,
+    "pose_landmarks_url": null,
+    "hands_landmarks_url": null
+  },
+  "presence": {
+    "status": "Valid",
+    "person_area_ratio": 0.265746875,
+    "pose_keypoints_count": 33,
+    "pose_confidence": 0.9763514796892802,
+    "segmentation_available": true
+  },
+  "hands_in_pocket": {
+    "status": "Invalid",
+    "hand_in_pocket_pct": 0.0,
+    "hands_detected": true,
+    "hands_count": 2,
+    "pocket_zones_analyzed": 2
+  },
+  "processing_time_ms": 1261.1253261566162
+}

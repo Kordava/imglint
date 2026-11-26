@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AnatomyRule": {
+      "description": "Pose, hand, and symmetry measurements and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "pose_detected": {
+          "description": "Whether pose was detected",
+          "title": "Pose Detected",
+          "type": "boolean"
+        },
+        "pose_confidence": {
+          "description": "Pose detection confidence (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Pose Confidence",
+          "type": "number"
+        },
+        "hands_detected": {
+          "description": "Whether hands were detected",
+          "title": "Hands Detected",
+          "type": "boolean"
+        },
+        "hands_count": {
+          "description": "Number of hands detected (0..2)",
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Hands Count",
+          "type": "integer"
+        },
+        "symmetry_score": {
+          "description": "Body symmetry score (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Symmetry Score",
+          "type": "number"
+        },
+        "anatomy_strict": {
+          "description": "Whether anatomy validation is strict",
+          "title": "Anatomy Strict",
+          "type": "boolean"
+        },
+        "fingers_visible_count": {
+          "description": "Number of visible fingertips (0..10)",
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Fingers Visible Count",
+          "type": "integer"
+        },
+        "elbow_angle_deg": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Elbow angle in degrees",
+          "title": "Elbow Angle Deg"
+        },
+        "knee_angle_deg": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Knee angle in degrees",
+          "title": "Knee Angle Deg"
+        },
+        "pose_landmarks_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to pose landmarks artifact",
+          "title": "Pose Landmarks Url"
+        },
+        "hands_landmarks_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to hands landmarks artifact",
+          "title": "Hands Landmarks Url"
+        }
+      },
+      "required": [
+        "status",
+        "pose_detected",
+        "pose_confidence",
+        "hands_detected",
+        "hands_count",
+        "symmetry_score",
+        "anatomy_strict",
+        "fingers_visible_count"
+      ],
+      "title": "AnatomyRule",
+      "type": "object"
+    },
+    "BackgroundRule": {
+      "description": "Background lightness, uniformity, coverage, and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "mean_L": {
+          "description": "Mean LAB L channel value (0..255)",
+          "maximum": 255.0,
+          "minimum": 0.0,
+          "title": "Mean L",
+          "type": "number"
+        },
+        "variance_L": {
+          "description": "Variance of LAB L channel (0..255²)",
+          "maximum": 65025.0,
+          "minimum": 0.0,
+          "title": "Variance L",
+          "type": "number"
+        },
+        "uniformity_mse": {
+          "description": "Background uniformity MSE (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Uniformity Mse",
+          "type": "number"
+        },
+        "background_area_ratio": {
+          "description": "Background area ratio (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Background Area Ratio",
+          "type": "number"
+        },
+        "evidence_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to background mask artifact",
+          "title": "Evidence Url"
+        }
+      },
+      "required": [
+        "status",
+        "mean_L",
+        "variance_L",
+        "uniformity_mse",
+        "background_area_ratio"
+      ],
+      "title": "BackgroundRule",
+      "type": "object"
+    },
+    "ContrastRule": {
+      "description": "Clothing-to-background contrast and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "delta_mu_L": {
+          "description": "Contrast delta in LAB L channel (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Delta Mu L",
+          "type": "number"
+        }
+      },
+      "required": [
+        "status",
+        "delta_mu_L"
+      ],
+      "title": "ContrastRule",
+      "type": "object"
+    },
+    "GlareShadowsRule": {
+      "description": "Glare and shadow measurements and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "glare_pct": {
+          "description": "Percentage of glare pixels (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Glare Pct",
+          "type": "number"
+        },
+        "shadow_pct": {
+          "description": "Percentage of shadow pixels (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Shadow Pct",
+          "type": "number"
+        },
+        "glare_heatmap_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to glare heatmap artifact",
+          "title": "Glare Heatmap Url"
+        },
+        "shadow_heatmap_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to shadow heatmap artifact",
+          "title": "Shadow Heatmap Url"
+        }
+      },
+      "required": [
+        "status",
+        "glare_pct",
+        "shadow_pct"
+      ],
+      "title": "GlareShadowsRule",
+      "type": "object"
+    },
+    "HandsInPocketRule": {
+      "description": "Hand detections, pocket zone coverage, and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "hand_in_pocket_pct": {
+          "description": "Hand in pocket percentage (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Hand In Pocket Pct",
+          "type": "number"
+        },
+        "hands_detected": {
+          "description": "Whether hands were detected",
+          "title": "Hands Detected",
+          "type": "boolean"
+        },
+        "hands_count": {
+          "description": "Number of hands detected (0..2)",
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Hands Count",
+          "type": "integer"
+        },
+        "pocket_zones_analyzed": {
+          "description": "Number of pocket zones analyzed",
+          "minimum": 0,
+          "title": "Pocket Zones Analyzed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "hand_in_pocket_pct",
+        "hands_detected",
+        "hands_count",
+        "pocket_zones_analyzed"
+      ],
+      "title": "HandsInPocketRule",
+      "type": "object"
+    },
+    "OcclusionRule": {
+      "description": "Occlusion coverage by source and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "occlusion_pct": {
+          "description": "Total occlusion percentage (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Occlusion Pct",
+          "type": "number"
+        },
+        "hands_pct": {
+          "description": "Hands occlusion percentage (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Hands Pct",
+          "type": "number"
+        },
+        "hair_pct": {
+          "description": "Hair occlusion percentage (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Hair Pct",
+          "type": "number"
+        },
+        "items_pct": {
+          "description": "Items occlusion percentage (0..100)",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Items Pct",
+          "type": "number"
+        },
+        "evidence_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL to occlusion mask artifact",
+          "title": "Evidence Url"
+        }
+      },
+      "required": [
+        "status",
+        "occlusion_pct",
+        "hands_pct",
+        "hair_pct",
+        "items_pct"
+      ],
+      "title": "OcclusionRule",
+      "type": "object"
+    },
+    "PresenceRule": {
+      "description": "Person coverage, pose confidence, and verdict.",
+      "properties": {
+        "status": {
+          "enum": [
+            "Valid",
+            "Invalid",
+            "Unsure"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "person_area_ratio": {
+          "description": "Person area ratio (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Person Area Ratio",
+          "type": "number"
+        },
+        "pose_keypoints_count": {
+          "description": "Number of pose keypoints detected",
+          "minimum": 0,
+          "title": "Pose Keypoints Count",
+          "type": "integer"
+        },
+        "pose_confidence": {
+          "description": "Pose detection confidence (0..1)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Pose Confidence",
+          "type": "number"
+        },
+        "segmentation_available": {
+          "description": "Whether segmentation was available",
+          "title": "Segmentation Available",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "person_area_ratio",
+        "pose_keypoints_count",
+        "pose_confidence",
+        "segmentation_available"
+      ],
+      "title": "PresenceRule",
+      "type": "object"
+    }
+  },
+  "description": "Overall verdict, individual rule results, and request metadata.",
+  "properties": {
+    "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "image_id": {
+      "title": "Image Id",
+      "type": "string"
+    },
+    "trace_id": {
+      "description": "Unique trace identifier for request tracking",
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "ruleset_version": {
+      "description": "Version of validation ruleset",
+      "title": "Ruleset Version",
+      "type": "string"
+    },
+    "ruleset_checksum": {
+      "description": "Checksum of validation ruleset configuration",
+      "title": "Ruleset Checksum",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "Valid",
+        "Invalid",
+        "Unsure"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "stage_completed": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "List of completed validation stages",
+      "title": "Stage Completed"
+    },
+    "early_exit": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Whether validation exited early",
+      "title": "Early Exit"
+    },
+    "early_exit_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reason for early exit (validator name)",
+      "title": "Early Exit Reason"
+    },
+    "background": {
+      "$ref": "#/$defs/BackgroundRule"
+    },
+    "contrast": {
+      "$ref": "#/$defs/ContrastRule"
+    },
+    "glare_shadows": {
+      "$ref": "#/$defs/GlareShadowsRule"
+    },
+    "occlusion": {
+      "$ref": "#/$defs/OcclusionRule"
+    },
+    "anatomy": {
+      "$ref": "#/$defs/AnatomyRule"
+    },
+    "presence": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/PresenceRule"
+        }
+      ],
+      "description": "Presence validation result"
+    },
+    "hands_in_pocket": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/HandsInPocketRule"
+        }
+      ],
+      "description": "Hands in pocket validation result"
+    },
+    "processing_time_ms": {
+      "description": "Total processing time in milliseconds",
+      "minimum": 0.0,
+      "title": "Processing Time Ms",
+      "type": "number"
+    }
+  },
+  "required": [
+    "timestamp",
+    "image_id",
+    "trace_id",
+    "ruleset_version",
+    "ruleset_checksum",
+    "status",
+    "background",
+    "contrast",
+    "glare_shadows",
+    "occlusion",
+    "anatomy",
+    "presence",
+    "hands_in_pocket",
+    "processing_time_ms"
+  ],
+  "title": "ValidationResponse",
+  "type": "object"
+}

@@ -1,0 +1,221 @@
+aggregation:
+  critical_rules:
+  - presence
+  - contrast
+  - glare_shadows
+  - occlusion
+  - anatomy
+  - hands_in_pocket
+  non_critical_rules: []
+anatomy:
+  duplication_enabled: true
+  elbow_angle_max: 175
+  elbow_angle_min: 20
+  knee_angle_max: 175
+  knee_angle_min: 15
+  min_fingers_visible: 3
+  min_hand_confidence: 0.7
+  min_pose_confidence: 0.7
+  strict: true
+artifacts:
+  save_heatmaps: true
+  save_masks: true
+  save_reports: true
+  storage_path: ./artifacts
+  ttl_days: 30
+background:
+  max_uniformity_mse: 0.2
+  max_var_L: 0.1
+  min_mean_L: 120
+cascade_config:
+  critical_validators:
+  - presence
+  - contrast
+  - glare_shadows
+  - occlusion
+  - anatomy
+  - hands_in_pocket
+  stages:
+    cheap_gates:
+    - presence
+    - background
+    - contrast
+    - glare_shadows
+    - occlusion
+    expensive: []
+    hands_based:
+    - hands_in_pocket
+    pose_based:
+    - anatomy
+  validators:
+    anatomy:
+      early_exit_on_invalid: true
+      enabled: true
+    background:
+      early_exit_on_invalid: true
+      enabled: true
+    contrast:
+      early_exit_on_invalid: true
+      enabled: true
+    glare_shadows:
+      early_exit_on_invalid: true
+      enabled: true
+    hands_in_pocket:
+      early_exit_on_invalid: true
+      enabled: true
+    occlusion:
+      early_exit_on_invalid: true
+      enabled: true
+    presence:
+      early_exit_on_invalid: true
+      enabled: true
+cheap_rules:
+  basic_glare_shadows: true
+  global_contrast: true
+  occlusion: true
+  presence: true
+contrast:
+  p50_invalid_max: 10
+  p50_valid_min: 12
+  roi_min_area_ratio: 0.02
+expensive_anatomy:
+  detailed_symmetry: false
+  limb_proportions: false
+  pose_yaw: false
+features:
+  ANATOMY_ENABLED: true
+  ANATOMY_STRICT: true
+  ARTIFACTS_ENABLED: false
+  BACKGROUND_ENABLED: true
+  CONTRAST_ENABLED: true
+  DEEP_ENABLED: false
+  GLARE_SHADOWS_ENABLED: true
+  OCCLUSION_ENABLED: true
+  VLM_ENABLED: false
+glare_shadows:
+  roi_min_area_ratio: 0.02
+  # Базовые коридоры - ОТКЛЮЧЕНЫ (полагаемся на локальные патчи)
+  glare_valid_max_share: 1.0            # share-правило OFF
+  glare_invalid_min_share: 1.0          # share-правило OFF  
+  shadow_valid_max_share: 1.0           # share-правило OFF
+  shadow_invalid_min_share: 1.0         # share-правило OFF
+  
+  # Patch-правила
+  glare_patch_min_area: 5.0e-05
+  glare_patch_min_L_gain: 8             # понизили с 10 до 8
+  shadow_patch_min_area: 7.0e-05
+  shadow_patch_min_L_drop: 10
+  
+  # Пороги детекции
+  glare_threshold_Y: 243                # база для normal/black (было 245)
+  glare_S_max: 35
+  glare_var_local_max: 6.0
+  glare_k_local: 5
+  shadow_threshold_Y: 5
+  shadow_patch_min_area: 5.0e-05
+  shadow_patch_min_L_drop: 15
+  shadow_threshold_Y: 5
+  shadow_var_local_max: 8.0
+  shadow_chroma_ratio_tau: 0.12         # допуск изменения хромы (calibrated, было 0.08)
+  shadow_ring_px: 3                     # ширина кольца-окрестности
+  near_zero_shadow_share: 0.002         # 0.2% - порог для near-zero тени
+  shadow_drop_local_strong: 6.0         # локальное падение L для strong (ослаблено с 8 для Detection)
+  shadow_drop_local_weak: 4.0           # локальное падение L для weak (ослаблено с 6 для Detection)
+  
+  # White modes
+  white_median_L_min: 210
+  white_IQR_L_max: 12
+  white_S_p75_max: 35
+  
+  # White-override по верхней части (для прозрачных/светлых блуз)
+  glare_use_upper_roi: true
+  upper_white_median_min: 221
+  upper_white_p95_min: 240
+  upper_white_iqr_min: 30
+  upper_white_edge_min: 0.04
+  white_glare_use_share_rule: false
+  white_glare_patch_min_area: 2.0e-05
+  white_glare_patch_min_L_gain: 12
+  white_glare_var_local_max: 5.0
+  
+  # Black modes
+  black_median_L_max: 40
+  black_IQR_L_max: 12
+  black_p05_max: 18                      # для black_flat
+  black_edge_density_thr: 0.05
+  black_shadow_use_share_rule: false
+  black_shadow_patch_min_area: 5.0e-05   # было 3e-05
+  black_shadow_patch_min_L_drop: 12
+  black_var_local_max: 7.0
+  
+  # Black textured
+  black_textured_median_L_max: 50
+  black_textured_IQR_min: 20
+  black_textured_shadow_use_share_rule: false
+  black_textured_patch_min_area_invalid: 0.00010    # повысили с 8e-05
+  black_textured_patch_min_area_unsure: 5.0e-05
+  black_textured_patch_min_L_drop_invalid: 18       # повысили с 15 для снижения FP
+  black_textured_patch_min_L_drop_unsure: 10
+  black_textured_var_local_max: 6.0
+  black_textured_compactness_min: 0.35
+  
+  # Двухфакторное patch-правило и анти-складка
+  patch_require_two_factors: true        # Invalid требует (A AND B) OR (≥2 weak)
+  glare_compactness_min: 0.40            # повысили с 0.38
+  glare_circularity_min: 0.50            # повысили с 0.45
+  glare_max_component_area_ignore: 0.02  # если > 2% и низкая текстура - игнор
+  glare_min_edge_density: 0.020          # минимальная ребристость компонента
+  
+  # Локальные признаки (автоматическая калибровка + ослабление для Detection)
+  glare_gain_local_strong: 8.0           # локальный gain для strong (calibrated)
+  glare_gain_local_weak: 5.0             # локальный gain для weak (calibrated)
+  glare_s_drop_strong: 8.0               # падение S для strong (ослаблено с 10 для Detection)
+  glare_s_drop_weak: 5.0                 # падение S для weak (ослаблено с 7 для Detection)
+  glare_tophat_strong: 6.0               # tophat для strong (ослаблено с 8 для Detection)
+  glare_tophat_weak: 4.0                 # tophat для weak (ослаблено с 6 для Detection)
+  
+  # Фильтры формы для теней
+  shadow_compactness_min: 0.40           # минимальная компактность
+  shadow_min_edge_density: 0.020         # минимальная ребристость (повысили с 0.018)
+  
+  # Контроллер Unsure (margin для share)
+  unsure_margin_factor: 1.5              # Unsure только если share > valid_max * 1.5
+hands_in_pocket:
+  invalid_min_pct: 0.4
+  pocket_zone_height_ratio: 0.15
+  pocket_zone_offset_ratio: 0.1
+  pocket_zone_width_ratio: 0.1
+  valid_max_pct: 0.2
+light_anatomy:
+  duplicates: true
+  fingers_visible: true
+  hands_in_pocket: true
+  joint_angles: true
+mediapipe:
+  segmentation_threshold: 0.5
+  visibility_threshold: 0.5
+occlusion:
+  edge_ignore_ratio: 0.01
+  invalid_min_pct: 0.03
+  min_component_area_ratio: 0.05
+  valid_max_pct: 0.02
+performance:
+  downscale_to: 384
+  max_file_size_mb: 16
+  max_processing_time_ms: 2000
+pose_view:
+  enabled: false
+  yaw_invalid_min_deg: 35
+  yaw_valid_max_deg: 25
+presence:
+  min_person_area_ratio: 0.08
+  min_pose_confidence: 0.5
+  min_pose_keypoints: 10
+  unsure_person_area_ratio: 0.04
+rule_weights:
+  critical_rules:
+  - background
+  - occlusion
+  non_critical_rules:
+  - glare_shadows
+  - contrast
